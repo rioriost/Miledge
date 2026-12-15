@@ -118,13 +118,55 @@ class SwiftSecurityFixtures(unittest.TestCase):
 
 class SwiftScanReportTests(SwiftSecurityFixtures):
     def test_pinned_engine_and_reviewed_rule_inventory(self):
-        self.assertEqual(swift_security.SEMGREP_VERSION, "1.179.0")
+        self.assertEqual(swift_security.SEMGREP_VERSION, "1.189.0")
         self.assertEqual(len(swift_security.RULE_IDS), 11)
         self.assertEqual(swift_security.PARSER_RULE, "miledge.swift.parse-inventory")
         self.assertEqual(gates.source_inventory(self.root, "app"), self.inventory())
         self.assertEqual(swift_security.check_scan(self.scan_report(), self.root), {
             "files": 4, "securityRules": 10, "findings": 0,
         })
+
+    def test_semgrep_lockfile_pins_engine_and_patched_dependencies_with_hashes(self):
+        direct = {}
+        for line in (swift_security.ROOT / "scripts/semgrep-requirements.in").read_text().splitlines():
+            entry = line.strip()
+            if entry and not entry.startswith("#"):
+                name, version = entry.split("==", 1)
+                direct[name] = version
+        self.assertEqual(direct.get("semgrep"), swift_security.SEMGREP_VERSION)
+        locked = {}
+        lock_text = (swift_security.ROOT / "scripts/semgrep-requirements.txt").read_text()
+        current_name = None
+        for raw in lock_text.splitlines():
+            stripped = raw.strip().rstrip("\\").strip()
+            if not stripped:
+                continue
+            if stripped.startswith("--hash=sha256:"):
+                self.assertIsNotNone(current_name)
+                digest = stripped.removeprefix("--hash=sha256:")
+                self.assertRegex(digest, r"^[0-9a-f]{64}$")
+                locked[current_name][1].append(digest)
+            else:
+                name, version = stripped.split("==", 1)
+                self.assertNotIn(name, locked)
+                current_name = name
+                locked[name] = (version, [])
+        self.assertTrue(locked)
+        for name, (_, hashes) in locked.items():
+            with self.subTest(package=name):
+                self.assertTrue(hashes)
+        for name, version in direct.items():
+            self.assertEqual(locked.get(name, (None,))[0], version)
+        for name, minimum in (
+            ("certifi", (2026, 10, 18)),
+            ("mcp", (1, 30, 0)),
+            ("opentelemetry-api", (1, 45, 2)),
+            ("wcmatch", (11, 2)),
+        ):
+            parts = tuple(int(part) for part in locked[name][0].split("."))
+            with self.subTest(advisory_package=name):
+                self.assertGreaterEqual(parts, minimum)
+        self.assertLess(int(locked["mcp"][0].split(".")[0]), 2)
 
     def test_nonobject_reports_raise_gate_error(self):
         for report in (None, [], "report", 1, True):
@@ -149,7 +191,7 @@ class SwiftScanReportTests(SwiftSecurityFixtures):
 
     def test_wrong_missing_and_unknown_engine_or_version_fail(self):
         for field, values in (
-            ("version", (None, "", "1.178.0", "1.179.1", "unknown", 1)),
+            ("version", (None, "", "1.179.0", "1.189.1", "unknown", 1)),
             ("engine_requested", (None, "", "PRO", "OSS,PRO", "CE", "unknown", [])),
         ):
             for value in values:
@@ -676,7 +718,7 @@ class SwiftScanRunnerTests(SwiftSecurityFixtures):
         self.assertEqual(evidence["provenance"], self.current)
         self.assertEqual(evidence["sources"], self.inventory())
         self.assertEqual(evidence["inputs"], swift_security.inputs(self.root))
-        self.assertEqual(evidence["scanner"], {"name": "Semgrep CE", "version": "1.179.0"})
+        self.assertEqual(evidence["scanner"], {"name": "Semgrep CE", "version": "1.189.0"})
         self.assertEqual(evidence["networkPolicy"], swift_security.NETWORK_POLICY)
         self.assertEqual(evidence["analysis"], result["analysis"])
         self.assertEqual(evidence["ruleTests"], result["ruleTests"])
@@ -797,8 +839,8 @@ class SwiftEvidenceTests(SwiftSecurityFixtures):
         original = self.evidence()
         for field, values in (
             ("schemaVersion", (None, True, "1", 0, 2)),
-            ("scanner", (None, {}, {"name": "Semgrep CE", "version": "1.178.0"},
-                         {"name": "Semgrep PRO", "version": "1.179.0"})),
+            ("scanner", (None, {}, {"name": "Semgrep CE", "version": "1.179.0"},
+                         {"name": "Semgrep PRO", "version": "1.189.0"})),
             ("networkPolicy", (None, "", "(version 1)(allow default)")),
         ):
             for value in values:

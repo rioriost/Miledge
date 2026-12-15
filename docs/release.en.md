@@ -70,7 +70,7 @@ Each native destination first runs actual synthetic interaction tests, then meas
 
 Production executable-line coverage must be **at least 90%** on each destination, with no missing/uninstrumented files or UI/storage exemptions. Test-only testability and coverage overrides must not enter distribution archives. Package coverage is an additional requirement, not a substitute for native coverage.
 
-Swift security analysis uses Semgrep CE 1.179.0, hash-locked dependencies and project rule regressions. The analysis is offline, has suppressions disabled and requires the complete production-source/parser inventory. Python uses CodeQL 2.27.2 with `security-extended`. Verify CodeQL eligibility for the repository's visibility and GitHub plan. These scans do not provide an independent audit.
+Swift security analysis uses Semgrep CE 1.189.0, hash-locked dependencies and project rule regressions. The analysis is offline, has suppressions disabled and requires the complete production-source/parser inventory. Python uses CodeQL 2.27.2 with `security-extended`. Verify CodeQL eligibility for the repository's visibility and GitHub plan. These scans do not provide an independent audit.
 
 The workflow binds gate reports to source hashes, commit, run and attempt. Upload reparses evidence before accessing signing material. Missing, stale, partial or mismatched reports fail closed.
 

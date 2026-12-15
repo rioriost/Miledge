@@ -165,7 +165,7 @@ PhoneNumberKit provides offline phone-number parsing; bundled postal rules and t
 
 The [release guide](docs/release.en.md) describes required GitHub configuration, signing and App Store steps. Upload requires passing native interactions on Mac/iPhone/iPad, at least **90% executable-line production coverage**, security analysis, current readiness evidence and an independently signed security review. Missing evidence blocks upload. Internal TestFlight builds do not bypass the public-release gates.
 
-Swift analysis uses pinned offline Semgrep CE 1.179.0 and project security regressions; Python uses CodeQL 2.27.2. These are not substitutes for an independent audit.
+Swift analysis uses pinned offline Semgrep CE 1.189.0 and project security regressions; Python uses CodeQL 2.27.2. These are not substitutes for an independent audit.
 
 Keep English/Japanese documentation consistent. Preserve unknown fields, history, exact strings and attachment bytes when changing storage. Prefer native controls and short contextual feedback. Never commit real credentials, personal files/screenshots, API keys, signing certificates or private keys; use protected GitHub environment secrets for distribution.
 

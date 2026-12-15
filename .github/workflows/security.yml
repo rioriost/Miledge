@@ -27,7 +27,7 @@ jobs:
       - name: Install only hash-locked binary developer tools
         run: |
           python3 -m venv .build/semgrep-venv
-          .build/semgrep-venv/bin/python -m pip install --quiet --only-binary=:all: --require-hashes -r scripts/semgrep-requirements.txt
+          .build/semgrep-venv/bin/python -m pip install --quiet --no-deps --only-binary=:all: --require-hashes -r scripts/semgrep-requirements.txt
       - name: Test local rules and scan every production Swift file with networking denied
         run: python3 scripts/swift_security.py --semgrep .build/semgrep-venv/bin/semgrep --attest
       - name: Retain sanitized parser inventory, rule regressions, and run-bound evidence
