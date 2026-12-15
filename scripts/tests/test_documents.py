@@ -103,6 +103,8 @@ class DocumentTests(unittest.TestCase):
     def test_swift_analysis_retains_independent_review_and_python_codeql(self):
         security = (ROOT / ".github/workflows/security.yml").read_text()
         self.assertIn("scripts/swift_security.py", security)
+        self.assertIn("--no-deps", security)
+        self.assertIn("--only-binary=:all:", security)
         self.assertIn("--require-hashes", security)
         self.assertIn("languages: python", security)
         self.assertNotIn("languages: swift", security)
@@ -110,7 +112,7 @@ class DocumentTests(unittest.TestCase):
         for variable in ("SECURITY_REVIEWER_ID", "SECURITY_REVIEW_PUBLIC_KEY"):
             self.assertIn(f"{variable}: ${{{{ vars.{variable} }}}}", workflow)
         for path in GUIDES:
-            for requirement in ("1.179.0", "2.27.2", "MASVS/MASTG", "release-security-review.json"):
+            for requirement in ("1.189.0", "2.27.2", "MASVS/MASTG", "release-security-review.json"):
                 self.assertIn(requirement, path.read_text())
 
 

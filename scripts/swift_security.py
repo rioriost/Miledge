@@ -17,7 +17,7 @@ import gates
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SEMGREP_VERSION = "1.179.0"
+SEMGREP_VERSION = "1.189.0"
 PARSER_RULE = "miledge.swift.parse-inventory"
 RULE_IDS = {
     PARSER_RULE,
